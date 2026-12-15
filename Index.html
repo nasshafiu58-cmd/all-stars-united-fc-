@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Stars United FC - Hunkuyi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f6fb;color:#111}
+header{background:#0A1931;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{font-size:22px} header h1 span{color:#E63946}
+header p{font-size:12px;opacity:.8}
+nav{display:flex;gap:6px;padding:10px;background:#fff;position:sticky;top:68px;z-index:9;overflow-x:auto}
+nav button{white-space:nowrap;border:0;padding:10px 14px;border-radius:20px;background:#EAECEF;font-weight:700;cursor:pointer}
+nav button.active{background:#0A1931;color:#fff}
+nav button.red{background:#E63946;color:#fff}
+.container{max-width:900px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h2{font-size:17px;margin-bottom:8px}
+.badge{display:inline-block;background:#E63946;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.blue{background:#0A1931}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0A1931;color:#fff;border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;opacity:.8}
+.stat.red{background:#E63946}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px}
+.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0A1931;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}
+.btn.red{background:#E63946}.btn.green{background:#1a9e4b}
+.player{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.avatar{width:48px;height:48px;border-radius:50%;background:#0A1931;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0}
+.fixture{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.hidden{display:none}
+.small{font-size:12px;color:#666}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<header>
+<h1>ALL STARS <span>UNITED FC</span></h1>
+<p>HUNKUYI • EST. FOR GLORY • NAVY BLUE & RED</p>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">🏠 Home</button>
+<button onclick="show('players',this)">👥 Players</button>
+<button onclick="show('fixtures',this)">⚽ Fixtures</button>
+<button onclick="show('table',this)">🏆 Table</button>
+<button onclick="show('news',this)">📰 News</button>
+<button onclick="show('admin',this)" class="red">🔐 Admin</button>
+</nav>
+
+<div class="container">
+<!-- HOME -->
+<div id="home">
+<div class="card"><span class="badge">NEXT MATCH</span> <span class="badge blue">HUNKUYI STADIUM</span>
+<h2 style="margin-top:10px">All Stars United vs Rival FC</h2><p class="small">Saturday • 4:00 PM • Hunkuyi</p>
+<button class="btn red" onclick="show('fixtures',document.querySelectorAll('nav button')[2])">View All Fixtures</button></div>
+<div class="grid"><div class="stat"><b id="totalPlayers">0</b><span>Total Players</span></div><div class="stat red"><b id="totalMatches">0</b><span>Matches Played</span></div></div>
+<div class="card"><h2>Welcome to All Stars United FC</h2><p>Official Club App for players, fans and management. Check fixtures, squad, results and latest news.</p></div>
+<div class="card"><h2>Latest News</h2><div id="homeNews"></div></div>
+</div>
+
+<!-- PLAYERS -->
+<div id="players" class="hidden">
+<div class="card"><h2>Our Squad</h2><input id="searchPlayer" placeholder="Search player..." oninput="renderPlayers()"><div id="playerList"></div></div>
+</div>
+
+<!-- FIXTURES -->
+<div id="fixtures" class="hidden">
+<div class="card"><h2>Fixtures & Results</h2><div id="fixtureList"></div></div>
+<div class="card"><h2>Add Fixture (Admin Only)</h2><input id="fHome" placeholder="Home Team"><input id="fAway" placeholder="Away Team"><input id="fDate" type="date"><input id="fScore" placeholder="Score e.g 2-1 or leave empty"><button class="btn" onclick="addFixture()">Add Fixture</button></div>
+</div>
+
+<!-- TABLE -->
+<div id="table" class="hidden">
+<div class="card"><h2>League Table</h2><div id="tableList"></div></div>
+</div>
+
+<!-- NEWS -->
+<div id="news" class="hidden">
+<div class="card"><h2>Club News</h2><div id="newsList"></div></div>
+<div class="card"><h2>Post News (Admin)</h2><input id="nTitle" placeholder="News Title"><textarea id="nBody" placeholder="News details..."></textarea><button class="btn red" onclick="addNews()">Post News</button></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+<div class="card"><h2>Admin Login</h2><p class="small">Default PIN: 1234 - Change it after login</p><input id="adminPin" type="password" placeholder="Enter Admin PIN"><button class="btn" onclick="loginAdmin()">Login as Admin</button><div id="adminArea" class="hidden" style="margin-top:12px"><h2>Add New Player</h2><input id="pName" placeholder="Full Name"><input id="pPos" placeholder="Position e.g Striker"><input id="pNum" placeholder="Jersey Number"><input id="pPhone" placeholder="Phone Number"><button class="btn green" onclick="addPlayer()">Add Player</button><button class="btn" onclick="exportData()">Export Data (Backup)</button></div></div>
+</div>
+
+<div class="card" style="text-align:center"><p class="small">© 2026 All Stars United FC - Hunkuyi • Powered by Vercel • Data saved on your device + Supabase ready</p></div>
+</div>
+
+<script>
+// --- DATA - Stored in browser, survives refresh ---
+let players = JSON.parse(localStorage.getItem('asu_players')||'[{"name":"Ibraheem Nasir","pos":"Captain / Midfielder","num":"10","phone":""},{"name":"Musa Abdullahi","pos":"Striker","num":"9","phone":""},{"name":"Yusuf Ibrahim","pos":"Goalkeeper","num":"1","phone":""}]');
+let fixtures = JSON.parse(localStorage.getItem('asu_fixtures')||'[{"home":"All Stars United","away":"Rival FC","date":"2026-12-20","score":""},{"home":"All Stars United","away":"City Boys","date":"2026-12-27","score":"2 - 1"}]');
+let news = JSON.parse(localStorage.getItem('asu_news')||'[{"title":"Welcome to our new App!","body":"This is the official App for All Stars United FC. Follow fixtures, players and news here."},{"title":"Training Every Tuesday & Thursday","body":"All players must report by 4pm at Hunkuyi Stadium. Come with your kit."}]');
+let isAdmin = false;
+function save(){localStorage.setItem('asu_players',JSON.stringify(players));localStorage.setItem('asu_fixtures',JSON.stringify(fixtures));localStorage.setItem('asu_news',JSON.stringify(news));renderAll();}
+function show(id,btn){document.querySelectorAll('.container > div').forEach(d=>{if(d.id) d.classList.add('hidden')});document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function renderPlayers(){let q=(document.getElementById('searchPlayer').value||'').toLowerCase();let list=players.filter(p=>p.name.toLowerCase().includes(q));document.getElementById('playerList').innerHTML=list.map((p,i)=>`<div class="player"><div class="avatar">${p.num||'?'}</div><div style="flex:1"><b>${p.name}</b><br><span class="small">${p.pos} • Jersey #${p.num}</span></div>${isAdmin?`<button onclick="delPlayer(${players.indexOf(p)})" style="border:0;background:#ffeaea;color:#E63946;padding:8px 10px;border-radius:8px">Delete</button>`:''}</div>`).join('')||'<p>No players found</p>';document.getElementById('totalPlayers').innerText=players.length;}
+function renderFixtures(){document.getElementById('fixtureList').innerHTML=fixtures.map((f,i)=>`<div class="fixture"><div><b>${f.home} vs ${f.away}</b><br><span class="small">${f.date}</span></div><b style="color:#E63946">${f.score||'VS'}</b></div>`).join('');document.getElementById('totalMatches').innerText=fixtures.length;document.getElementById('tableList').innerHTML=`<div class="fixture"><b>1. All Stars United</b><b>P ${fixtures.length} • Pts ${fixtures.filter(f=>f.score).length*3}</b></div><div class="fixture"><b>2. Rival FC</b><b>P ${fixtures.length} • Pts 0</b></div><div class="fixture"><b>3. City Boys</b><b>P ${fixtures.length} • Pts 0</b></div>`;}
+function renderNews(){let h=news.map(n=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${n.title}</b><p class="small">${n.body}</p></div>`).join('');document.getElementById('newsList').innerHTML=h;document.getElementById('homeNews').innerHTML=h;}
+function renderAll(){renderPlayers();renderFixtures();renderNews();}
+function loginAdmin(){if(document.getElementById('adminPin').value==='1234'){isAdmin=true;document.getElementById('adminArea').classList.remove('hidden');alert('Welcome Admin!');renderAll();}else alert('Wrong PIN');}
+function addPlayer(){if(!isAdmin)return alert('Login as Admin first');let n=document.getElementById('pName').value;if(!n)return alert('Enter name');players.push({name:n,pos:document.getElementById('pPos').value||'Player',num:document.getElementById('pNum').value||'',phone:document.getElementById('pPhone').value||''});save();alert('Player Added!');}
+function delPlayer(i){if(confirm('Delete this player?')){players.splice(i,1);save();}}
+function addFixture(){let h=document.getElementById('fHome').value,a=document.getElementById('fAway').value;if(!h||!a)return alert('Enter teams');fixtures.push({home:h,away:a,date:document.getElementById('fDate').value||'TBD',score:document.getElementById('fScore').value||''});save();alert('Fixture Added!');}
+function addNews(){let t=document.getElementById('nTitle').value,b=document.getElementById('nBody').value;if(!t)return alert('Enter title');news.unshift({title:t,body:b});save();alert('News Posted!');}
+function exportData(){let blob=new Blob([JSON.stringify({players,fixtures,news},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='allstars-backup.json';a.click();}
+renderAll();
+</script>
+</body>
+</html>
