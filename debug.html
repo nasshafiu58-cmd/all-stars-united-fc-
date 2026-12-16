@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><body><h2>DEBUG TEST</h2><div id="out">Loading...</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient=supabase.createClient("https://ejdoktkzritpczgnmtjq.supabase.co","sb_publishable_c6jA9PlrMhHeEk4bhQ830g_Bp6vITNN");
+async function run(){
+let out=document.getElementById('out');
+try{
+let r=await supabaseClient.from('players').select('id,full_name,status').limit(5);
+out.innerHTML="ERROR: "+JSON.stringify(r.error)+"<br>DATA LEN: "+(r.data?r.data.length:"null")+"<br>DATA: "+JSON.stringify(r.data).slice(0,500);
+}catch(e){out.innerHTML="CATCH: "+e.message}
+}
+run();
+</script></body></html>
